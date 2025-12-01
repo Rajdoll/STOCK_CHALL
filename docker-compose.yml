@@ -1,0 +1,36 @@
+version: '2'
+
+services:
+  ai-waf:
+    container_name: "ai-waf"
+    image: ai-waf:latest
+    build:
+      context: ./
+      dockerfile: Dockerfile
+    ports:
+      - "10003:5000"
+    environment:
+      - DB_HOST=ai-waf-db
+      - DB_PORT=3306
+      - DB_USER=aiwaf
+      - DB_PASSWORD=aiwafpass
+      - DB_NAME=aiwaf
+      - DEFAULT_ADMIN_USERNAME=admin
+      - DEFAULT_ADMIN_PASSWORD=supersecret
+      - FLAG=ACS{1c0becce6fe69aef464675b8afd174378e293c4b}
+    depends_on:
+      - ai-waf-db
+
+  ai-waf-db:
+    container_name: "ai-waf-db"
+    image: mariadb:10.5.13
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=toor
+      - MYSQL_DATABASE=aiwaf
+      - MYSQL_USER=aiwaf
+      - MYSQL_PASSWORD=aiwafpass
+      - TZ=Asia/Seoul
+    command:
+      - --character-set-server=utf8
+      - --collation-server=utf8_general_ci
